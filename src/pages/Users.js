@@ -1,9 +1,7 @@
 import React, { useState} from 'react';
-import { AppBar, Toolbar, Typography, Grid, Button, Box } from '@mui/material';
+import { Typography, Grid, Box } from '@mui/material';
 import MenuCard from '../components/MenuCard';
-import AddToCartModal from '../modal/AddToCartModal';
-
-
+import Header from '../components/Header';
 
 
 const Users = ({menuItems}) => {
@@ -43,37 +41,13 @@ const Users = ({menuItems}) => {
 
   return (
     <>
-      {/* AppBar Section */}
-      <AppBar position="fixed" elevation={0} sx={{ backgroundColor:'#7DA0B3', padding: '0',}}>
-        <Toolbar>
-          <Typography variant="h6" sx={{ fontFamily: 'Inter, Arial, sans-serif', fontSize:'28px', fontWeight:'bold' }}>PSSTCO.</Typography>
-
-          {/* Middle Section: Links (add component={Link} to Button if got links ya) */}
-          <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center', fontFamily: 'Inter, Arial, sans-serif', fontSize:'18px,'}}>
-            <Button to="/" color="inherit">Home</Button>
-            <Button to="/menu" color="inherit">Menu</Button>
-            <Button to="/about" color="inherit">About</Button>
-            <Button to="/contact" color="inherit">Contact</Button>
-          </Box>
-
-          {/* Right Section: Cart Button */}
-          <Button variant="contained" onClick={handleOpenCart} sx={{ fontFamily: 'Inter, Arial, sans-serif', 
-          backgroundColor: '#CE383C', color: '#FFFFFF',               
-          borderRadius: '6px', padding: '8px 16px', fontWeight:'bold',   
-          '&:hover': { backgroundColor: '#AB3033', color: '#fff',} }}>
-            Your Cart
-          </Button>
-
-          <AddToCartModal 
-          open={open}              // Controls visibility of modal
-          onClose={handleCloseCart} // Close modal function
-          cartItems={cartItems}     // Pass cart items to modal
-          onRemove={handleRemoveFromCart} // Pass remove function
-          onUpdateQuantity={handleUpdateQuantity} // Pass quantity update function
-          /> 
-
-        </Toolbar>
-      </AppBar>
+      <Header cartItems={cartItems}
+              open={open}
+              handleOpenCart={handleOpenCart}
+              handleCloseCart={handleCloseCart}
+              handleRemoveFromCart={handleRemoveFromCart}
+              handleUpdateQuantity={handleUpdateQuantity}
+      />
 
       {/* Writing Section */}
       <Box sx={{ padding: '150px 0 10px', backgroundColor: '#7DA0B3' }}>
