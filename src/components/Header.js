@@ -1,54 +1,60 @@
-import {AppBar, Badge, Box, Button, IconButton, Toolbar, Typography} from "@mui/material";
-import AddToCartModal from "../modal/AddToCartModal";
-import React, {useState} from "react";
-import ButtonPrimary from "./ui/buttons/ButtonPrimary";
+import React from "react";
+import { Badge, Box, IconButton, Link } from "@mui/material";
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBagOutlined";
+import ButtonPrimary from "./ui/buttons/ButtonPrimary";
+import { Script, useBrand } from "./brand";
 
-const Header = ({cartItems, open, handleOpenCart, handleCloseCart, handleRemoveFromCart, handleUpdateQuantity}) => {
+// The header doesn't own the cart. Users.js does ("lifting state up").
+// It only needs the number to show and what to do when clicked.
+const NAV_LINKS = [
+    { label: 'Menu', href: '#menu' },
+    { label: 'Party Box', href: '#party' },
+    { label: 'Find us', href: '#find-us' },
+];
+
+const Header = ({ cartCount, onOpenCart, onOrderNow }) => {
+    const { c } = useBrand();
+
     return (
-        <AppBar position="fixed" elevation={0} sx={{ backgroundColor: 'var(--cream)', color: 'var(--ink)', padding: '0', borderBottom: '1.5px solid var(--ink)'}}>
-            <Toolbar>
-                <Typography variant="h6" sx={{ fontFamily: 'Inter, Arial, sans-serif', fontSize:'28px', fontWeight:'bold' }}>PSSTCO.</Typography>
+        <Box
+            component="header"
+            sx={{
+                position: 'sticky', top: 0, zIndex: 10,
+                bgcolor: c.cream, borderBottom: `3px solid ${c.ink}`,
+                display: 'flex', alignItems: 'center', gap: 2,
+                px: { xs: 2, md: 5 }, py: 1.25,
+            }}
+        >
+            <Link href="#top" underline="none" aria-label="Pssst Co. home">
+                <Script size={34} rotate={-4}>Pssst Co.</Script>
+            </Link>
 
-                {/* Middle Section: Links (add component={Link} to Button if got links ya) */}
-                <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center', fontFamily: 'Inter, Arial, sans-serif', fontSize:'18px,'}}>
-                    <Button to="#menu" color="inherit">Menu</Button>
-                    <Button to="#" color="inherit">Sunday Party</Button>
-                    <Button to="#" color="inherit">About</Button>
-                    <Button to="#" color="inherit">Find Us</Button>
-                </Box>
+            <Box component="nav" sx={{ display: { xs: 'none', md: 'flex' }, gap: 3, mx: 'auto', fontWeight: 700, textTransform: 'uppercase', fontSize: 14, letterSpacing: '.06em' }}>
+                {NAV_LINKS.map((l) => (
+                    <Link key={l.href} href={l.href} underline="hover" color="inherit">{l.label}</Link>
+                ))}
+            </Box>
 
-                {/* Right Section: Cart Button */}
-                <ButtonPrimary onClick={handleOpenCart}>Order Now</ButtonPrimary>
-
+            <Box sx={{ ml: { xs: 'auto', md: 0 }, display: 'flex', gap: 1, alignItems: 'center' }}>
+                <ButtonPrimary onClick={onOrderNow} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+                    Order now
+                </ButtonPrimary>
                 <IconButton
-                    onClick={handleOpenCart}
-                    aria-label="Open cart"
+                    onClick={onOpenCart}
+                    aria-label={`Open cart, ${cartCount} items`}
                     sx={{
-                        ml: 1,
-                        color: 'var(--ink)',
-                        border: '2px solid var(--ink)',
-                        borderRadius: '999px',
-                        '&:hover': { backgroundColor: 'var(--ink)', color: 'var(--cream)' },
+                        color: c.ink,
+                        border: `2px solid ${c.ink}`,
+                        '&:hover': { bgcolor: c.ink, color: c.cream },
                     }}
                 >
-                    <Badge badgeContent={cartItems.reduce((total, item) => total + item.quantity, 0)}
-                        sx={{ '& .MuiBadge-badge': { backgroundColor: 'var(--red)', color: '#fff' } }}>
-                        <ShoppingBagIcon sx={{ fontSize: 24 }} />
+                    <Badge badgeContent={cartCount} color="primary">
+                        <ShoppingBagIcon />
                     </Badge>
                 </IconButton>
-
-                <AddToCartModal
-                    open={open}              // Controls visibility of modal
-                    onClose={handleCloseCart} // Close modal function
-                    cartItems={cartItems}     // Pass cart items to modal
-                    onRemove={handleRemoveFromCart} // Pass remove function
-                    onUpdateQuantity={handleUpdateQuantity} // Pass quantity update function
-                />
-
-            </Toolbar>
-        </AppBar>
-    )
-}
+            </Box>
+        </Box>
+    );
+};
 
 export default Header;

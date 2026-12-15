@@ -1,17 +1,20 @@
-import {Button} from "@mui/material";
+import { Button } from "@mui/material";
 import React from "react";
 
-const ButtonPrimary = ({children, onClick}) => {
+// The red pill button. Colours come from the theme (src/theme/theme.js),
+// so `variant="contained"` is already brand red with a darker hover.
+//
+// Usage:
+//   <ButtonPrimary onClick={openCart}>Order now</ButtonPrimary>
+//   <ButtonPrimary type="submit" size="large" startIcon={<AddIcon />}>Add</ButtonPrimary>
+//
+// `...rest` forwards every other prop (onClick, type, disabled, size…) to MUI's Button.
+const ButtonPrimary = ({ children, sx, ...rest }) => {
     return (
-        <Button variant="contained"
-                onClick={onClick}
-                sx={{ fontFamily: 'Inter, Arial, sans-serif',
-                    backgroundColor: '#CE383C', color: '#FFFFFF',
-                    borderRadius: '999px', padding: '8px 16px', fontWeight:'semibold',
-                    '&:hover': { backgroundColor: '#AB3033', color: '#fff',} }}>
+        <Button variant="contained" {...rest} sx={{ fontWeight: 700, ...sx }}>
             {children}
         </Button>
-    )
-}
+    );
+};
 
 export default ButtonPrimary;

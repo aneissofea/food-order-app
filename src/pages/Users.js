@@ -1,91 +1,86 @@
-import React, { useState} from 'react';
-import { Typography, Grid, Box } from '@mui/material';
-import MenuCard from '../components/MenuCard';
+import React, { useState } from 'react';
+import { Box, Snackbar, Button } from '@mui/material';
 import Header from '../components/Header';
+import Footer from '../components/Footer';
+import CartDrawer from '../components/CartDrawer';
+import SectionHomeBanner from '../components/sections/SectionHomeBanner';
+import SectionMenu from '../components/sections/SectionMenu';
+import SectionPartyBox from '../components/sections/SectionPartyBox';
+import { Marquee, useBrand } from '../components/brand';
+import { fonts } from '../theme/tokens';
 
+// The customer page. It OWNS the cart state, because three children need it:
+// Header (count), SectionMenu (add / steppers) and CartDrawer (list + total).
+const Users = ({ menuItems }) => {
+  const { c } = useBrand();
 
-const Users = ({menuItems}) => {
-    
-    const [cartItems, setCartItems] = useState([]);
-    const [open, setOpen] = useState(false);      // State to control modal open/close
+  // { [itemId]: quantity }: e.g. { 1: 2, 4: 1 }
+  const [cart, setCart] = useState({});
+  const [cartOpen, setCartOpen] = useState(false);
+  const [toast, setToast] = useState(null);
 
-    // Add item to cart
-    const handleAddToCart = (item) => {
-      const existingItem = cartItems.find(cartItem => cartItem.id === item.id);
+  // ── derived values (calculated, not stored) ──
+  // Look items up from menuItems so price changes / sold-out in admin apply immediately.
+  const cartLines = menuItems
+    .filter((item) => cart[item.id] && item.available !== false)
+    .map((item) => ({ ...item, qty: cart[item.id] }));
+  const cartCount = cartLines.reduce((n, l) => n + l.qty, 0);
 
-      if (existingItem) {
-        setCartItems(cartItems.map(cartItem => 
-          cartItem.id === item.id ? { ...cartItem, quantity: cartItem.quantity + 1 } : cartItem
-        ));
-      } else {
-        setCartItems([...cartItems, { ...item, quantity: 1 }]);
-      }
-    };
+  // ── actions ──
+  // setCart(prev => …) is a "functional update": always works on the latest state.
+  const setQty = (id, qty) =>
+    setCart((prev) => {
+      const next = { ...prev };
+      if (qty <= 0) delete next[id];
+      else next[id] = qty;
+      return next;
+    });
 
-    // Remove item from cart
-    const handleRemoveFromCart = (id) => {
-      setCartItems(cartItems.filter(item => item.id !== id));
-    };
+  const addToCart = (item) => {
+    setCart((prev) => ({ ...prev, [item.id]: (prev[item.id] || 0) + 1 }));
+    setToast(`${item.title} added to your order`);
+  };
 
-    // Update item quantity in cart
-    const handleUpdateQuantity = (id, increment) => {
-      setCartItems(cartItems.map(item =>
-        item.id === id
-          ? { ...item, quantity: Math.max(1, item.quantity + increment) }
-          : item
-      ));
-    };
+  const scrollToMenu = () => document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' });
 
-    const handleOpenCart = () => setOpen(true);        // Open cart modal
-    const handleCloseCart = () => setOpen(false);        // Close cart modal
+  const checkout = () => {
+    setCart({});
+    setCartOpen(false);
+    setToast("Order placed! We're firing up the oven 🔥");
+  };
 
   return (
-    <>
-      <Header cartItems={cartItems}
-              open={open}
-              handleOpenCart={handleOpenCart}
-              handleCloseCart={handleCloseCart}
-              handleRemoveFromCart={handleRemoveFromCart}
-              handleUpdateQuantity={handleUpdateQuantity}
+    <Box sx={{ bgcolor: c.cream, color: c.ink, fontFamily: fonts.body, minHeight: '100vh' }}>
+      <Header cartCount={cartCount} onOpenCart={() => setCartOpen(true)} onOrderNow={scrollToMenu} />
+
+      <main>
+        <SectionHomeBanner onOrderNow={scrollToMenu} />
+        <Marquee items={['Hot & fresh', 'Order now', 'Sunday pizza party', 'Free garlic knots over RM80']} />
+        <SectionMenu menuItems={menuItems} cart={cart} onAdd={addToCart} onQtyChange={setQty} />
+        <SectionPartyBox onCta={scrollToMenu} />
+      </main>
+
+      <Footer />
+
+      <CartDrawer
+        open={cartOpen}
+        onClose={() => setCartOpen(false)}
+        lines={cartLines}
+        onQtyChange={setQty}
+        onBrowse={() => { setCartOpen(false); scrollToMenu(); }}
+        onCheckout={checkout}
       />
 
-      {/* Writing Section */}
-      <Box sx={{ padding: '150px 0 10px', backgroundColor: '#7DA0B3' }}>
-        <Typography variant="h1" component="div" sx={{textAlign: 'center', fontFamily:'Inria-Serif', fontSize:'280px', color:"#D9C447", lineHeight:'50px'}}>
-          PIZZERIA
-        </Typography>
-        <Box sx={{display:'flex', textAlign:'center', padding:'0 0 0 65px'}}>
-          <Box sx={{ width:'380px', padding:'0 0 45px', marginTop: "auto"}}>
-            <Typography variant="body1" sx={{textAlign: 'left', color:'#FFF', fontFamily:'Inter, Arial, sans-serif', fontSize:'20px', fontWeight:'bold',}}>
-              YOU'RE GOING TO FALL IN LOVE
-            </Typography>
-            <Typography variant="body2" sx={{textAlign: 'left', color:'#FFF', fontFamily:'Inter, Arial, sans-serif', fontSize:'19px', lineHeight:'1.45', padding:'0 0 20px'}}>
-            Lorem ipsum dolor sit amet, consectetur adipiscin g elit, sed do eiusmod tempor incididunt ut labore et dolore magna
-            </Typography>
-            <Typography variant="body1" sx={{textAlign: 'left', color:'#FFF', fontFamily:'Inter, Arial, sans-serif', fontSize:'20px', fontWeight:'bold',}}>
-            PIZZA YOU’VE NEVER HAD BEFORE
-            </Typography>
-            <Typography variant="body2" sx={{textAlign: 'left', color:'#FFF', fontFamily:'Inter, Arial, sans-serif', fontSize:'19px', lineHeight:'1.45'}}>
-            Lorem ipsum dolor sit amet, consectetur adipiscin g elit, sed do eiusmod tempor incididunt ut labore et dolore magna
-            </Typography>
-          </Box>
-          <Box component="img" src="https://iili.io/drBX8LQ.png" alt="Pizza" sx={{ alignSelf:'center', width: 'auto', height: '100%', maxHeight: '550px' }} />
-        </Box>
-      </Box>
-
-      {/* Menu Title */}
-      <Box sx={{ textAlign: 'center', margin: '40px 0 40px' }}>
-        <Typography variant="h4" component="div" sx={{color:'#CE383C', fontFamily:'Inter, Arial, sans-serif', fontSize:'64px', fontWeight:'bold',}}>
-          menu
-        </Typography>
-      </Box>
-
-      {/* Menu Cards Section */}
-      <Grid container spacing={2} sx={{ padding: '20px' }}>
-        <MenuCard isAdmin={false} menuItems={menuItems} onAddToCart={handleAddToCart}/>  {/* Pass the add-to-cart function*/}
-      </Grid>
-      
-    </>
+      <Snackbar
+        open={!!toast}
+        autoHideDuration={2500}
+        onClose={() => setToast(null)}
+        message={toast}
+        action={cartCount > 0 && (
+          <Button color="secondary" size="small" onClick={() => { setToast(null); setCartOpen(true); }}>View cart</Button>
+        )}
+      />
+    </Box>
   );
 };
 
