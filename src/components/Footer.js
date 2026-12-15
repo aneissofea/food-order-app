@@ -3,7 +3,6 @@ import { Box, Typography, Link } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { fonts } from '../theme/tokens';
 import { useBrand, Logo } from './brand';
-import { credits } from '../data/photos';
 
 const Footer = () => {
   const { c } = useBrand();
