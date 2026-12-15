@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Typography, Link } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { fonts } from '../theme/tokens';
-import { useBrand, Script } from './brand';
+import { useBrand, Logo } from './brand';
 import { credits } from '../data/photos';
 
 const Footer = () => {
@@ -11,7 +11,7 @@ const Footer = () => {
     <Box id="find-us" component="footer" sx={{ bgcolor: c.ink, color: c.cream, px: { xs: 2, md: 5 }, py: 6, scrollMarginTop: 80 }}>
       <Box sx={{ maxWidth: 1240, mx: 'auto', display: 'grid', gap: 4, gridTemplateColumns: { xs: '1fr', md: '2fr 1fr 1fr' } }}>
         <Box>
-          <Script size={44} color={c.orange} outline={false}>Pssst Co.</Script>
+          <Logo height={72} />
           <Typography sx={{ mt: 1, opacity: 0.8, maxWidth: 320 }}>Pizza for the loud table. Open late, every day.</Typography>
         </Box>
         <Box>

@@ -2,7 +2,7 @@ import React from "react";
 import { Badge, Box, IconButton, Link } from "@mui/material";
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBagOutlined";
 import ButtonPrimary from "./ui/buttons/ButtonPrimary";
-import { Script, useBrand } from "./brand";
+import { Logo, useBrand } from "./brand";
 
 // The header doesn't own the cart. Users.js does ("lifting state up").
 // It only needs the number to show and what to do when clicked.
@@ -25,8 +25,8 @@ const Header = ({ cartCount, onOpenCart, onOrderNow }) => {
                 px: { xs: 2, md: 5 }, py: 1.25,
             }}
         >
-            <Link href="#top" underline="none" aria-label="Pssst Co. home">
-                <Script size={34} rotate={-4}>Pssst Co.</Script>
+            <Link href="#top" underline="none" aria-label="Pssst Za, back to top">
+                <Logo height={52} />
             </Link>
 
             <Box component="nav" sx={{ display: { xs: 'none', md: 'flex' }, gap: 3, mx: 'auto', fontWeight: 700, textTransform: 'uppercase', fontSize: 14, letterSpacing: '.06em' }}>

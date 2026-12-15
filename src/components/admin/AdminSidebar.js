@@ -4,7 +4,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import MenuBookIcon from '@mui/icons-material/RestaurantMenu';
 import StorefrontIcon from '@mui/icons-material/StorefrontOutlined';
 import { radius } from '../../theme/tokens';
-import { useBrand, Script } from '../brand';
+import { useBrand, Logo } from '../brand';
 
 const AdminSidebar = () => {
   const { c } = useBrand();
@@ -29,7 +29,7 @@ const AdminSidebar = () => {
       }}
     >
       <Box sx={{ mb: { md: 3 }, mr: { xs: 2, md: 0 } }}>
-        <Script size={30} color={c.orange} outline={false} rotate={-4}>Pssst Co.</Script>
+        <Logo height={56} sx={{ mb: 0.5 }} />
         <Typography sx={{ fontSize: 11, letterSpacing: '.14em', opacity: 0.6, display: { xs: 'none', md: 'block' } }}>
           KITCHEN DASHBOARD
         </Typography>

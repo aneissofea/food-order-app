@@ -14,6 +14,18 @@ import { colors, fonts, radius, checker } from '../theme/tokens';
 export const BrandContext = createContext({ c: colors });
 export const useBrand = () => useContext(BrandContext);
 
+// ── Logo ─────────────────────────────────────────────────────
+// SVG in /public/brand (letters are vector shapes, no font needed).
+// Set the height; the width follows the logo's proportions.
+export const Logo = ({ height = 48, sx }) => (
+  <Box
+    component="img"
+    src={`${process.env.PUBLIC_URL}/brand/pssst-za-logo.svg`}
+    alt="Pssst Za"
+    sx={{ height, width: 'auto', display: 'block', ...sx }}
+  />
+);
+
 // ── Checker strip ────────────────────────────────────────────
 export const CheckerStrip = ({ a, b, height = 24, size = 24, sx }) => {
   const { c } = useBrand();
